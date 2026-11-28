@@ -1,8 +1,7 @@
 /* web-ui-craft — design tokens
    Copy into a project as tokens.css. Change at most --accent and --paper per product;
    everything else is calibrated so mixed components still look like one hand made them.
-   Light: warm paper by default, or pure white via <html data-paper="white">.
-   Dark: instrument panel via <html data-theme="dark">. */
+   Light only: warm paper by default, or pure white via <html data-paper="white">. */
 
 :root {
   /* ---------- surfaces (warm neutrals, not clinical gray) ---------- */
@@ -67,13 +66,13 @@
   --d-base: 180ms;
   --d-slow: 240ms;
 
-  /* ---------- categorical data (works on both themes, tuned for dark) ---------- */
-  --c1: #8B6CF6;  /* violet   */
-  --c2: #4E9BF5;  /* blue     */
-  --c3: #4FC3E8;  /* cyan     */
-  --c4: #F2C24B;  /* amber    */
-  --c5: #45DF8B;  /* green    */
-  --c6: #FF5F87;  /* pink     */
+  /* ---------- categorical data (light-surface set: one step darker than pastel) ---------- */
+  --c1: #6C4BE0;  /* violet   */
+  --c2: #2F6FEB;  /* blue     */
+  --c3: #0E9CBF;  /* cyan     */
+  --c4: #C08A12;  /* amber    */
+  --c5: #149E5C;  /* green    */
+  --c6: #D4456B;  /* pink     */
 }
 
 /* Pure white page: cards lose the paper contrast, so the hairline and the shadow carry
@@ -86,31 +85,6 @@
   --shadow-card:  0 1px 2px rgba(24,24,27,.04), 0 16px 40px -28px rgba(24,24,27,.32);
 }
 
-[data-theme="dark"] {
-  --paper:        #0A0A0B;
-  --surface:      #131315;
-  --surface-2:    #1A1A1E;
-  --surface-3:    #212126;
-  --line:         #26262B;
-  --line-strong:  #34343B;
-
-  --ink:          #F3F3F4;
-  --ink-2:        #A0A0A8;
-  --ink-3:        #6B6B74;
-
-  --accent:       #7C5CFF;
-  --accent-deep:  #B4A2FF;
-  --accent-soft:  rgba(139,108,246,.14);
-  --accent-tint:  #C9BCFF;
-
-  --ok:           #46E08A;  --ok-soft:     rgba(70,224,138,.12);
-  --warn:         #F2C24B;  --warn-soft:   rgba(242,194,75,.12);
-  --danger:       #FF6B87;  --danger-soft: rgba(255,95,135,.13);
-
-  --shadow-card:  0 1px 0 rgba(255,255,255,.03), 0 24px 48px -32px rgba(0,0,0,.9);
-  --shadow-float: 0 18px 40px -12px rgba(0,0,0,.7);
-  --btn-inner:    inset 0 1px 0 rgba(255,255,255,.16);
-}
 
 /* ---------- primitives ---------- */
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--num-track); }
@@ -125,7 +99,7 @@
   border: 1px solid var(--line);
 }
 
-/* Primary action: black pill on light, white pill on dark. Secondary: hairline ghost. */
+/* Primary action: black pill. Secondary: hairline ghost. */
 .btn {
   font: 500 var(--t-body)/1 var(--font);
   height: 36px; padding: 0 16px;
@@ -141,8 +115,6 @@
 .btn:active { transform: translateY(1px); }
 .btn--primary { background: #1C1C1E; color: #fff; border-color: #1C1C1E; box-shadow: var(--btn-inner); }
 .btn--primary:hover { background: #2A2A2D; }
-[data-theme="dark"] .btn--primary { background: #F5F5F6; color: #111; border-color: #F5F5F6; }
-[data-theme="dark"] .btn--primary:hover { background: #fff; }
 
 /* Pills carry state, tinted, never solid saturated fills. */
 .pill {

@@ -27,22 +27,23 @@ metadata:
 动手前用一句话写出来,并放进回复里:
 
 ```
-表面:浅色工具面 | 深色仪器面      底色:纸白 #EFEDEA | 纯白 #FFFFFF(仅浅色面)
-焦点:哪个数字/动作最重要          密度:稀疏(A) | 密集(B)
+表面:浅色工具面(本 skill 只做浅色)  底色:纸白 #EFEDEA | 纯白 #FFFFFF
+焦点:哪个数字/动作最重要            密度:稀疏(A) | 密集(B)
 情绪:冷静 | 精密 | 有生命感(只选一个 flourish)
 ```
 
-| 表面 | 什么时候选 | 起点模板 |
+| 表面 | 覆盖什么 | 起点模板 |
 |---|---|---|
-| 浅色工具面 | 设置、账单、内容管理、分派、营销 | `templates/widget-light.html`、`templates/delegate-light.html` |
-| 深色仪器面 | 监控、安全、日志、Agent 运行态、开发者工具 | `templates/console-dark.html`、`templates/agent-progress.html` |
+| 浅色工具面 | 设置、账单、管理台、监控、看板、Agent 运行态、任务分派 | `widget-light`、`delegate-light`、`console-light`、`agent-progress-light` |
 
-规则:一屏只有一种表面。深色卡片可以出现在浅色页面里(有明确理由时),反之不行。
+规则:**只做浅色**。不用深色卡片制造层级——层级靠底色差、发丝线和字号。
+监控/安全/日志这类"仪器感"界面,用浅色底 + 高饱和分类色实现(见 `console-light`),
+不要切深色主题。
 
 ## 02 八条硬规则
 
 1. **一个强调色 + 一条中性阶。** 分类色最多 6 个,只在数据编码里出现;语义色只做药丸。
-   中性色用暖灰或纯白(浅色 `#EFEDEA` / `#FFFFFF`,深色 `#131315`);不要冷灰,深色面不要纯黑。
+   中性色用暖灰或纯白(`#EFEDEA` / `#FFFFFF`);不要冷灰,不要纯黑。
    纯白底时卡片与底色没有对比,靠发丝线 + 一级阴影分层,内嵌层保留浅灰(见 design-language §1)。
 2. **发丝线分带,不要盒子里套盒子。** 1px `var(--line)` 切出卡片的头/筛选/主体/页脚;
    卡片本身只有一个边框 + 一级阴影。
@@ -81,8 +82,8 @@ metadata:
 | 需求 | 模板 | 直接可用的部分 |
 |---|---|---|
 | 资源用量 / 配额 / 存储 / 账单 | `templates/widget-light.html` | 单位网格、分段条、等宽大数字、表格 + 快照列表 |
-| 监控 / 告警 / 日志 / 安全 | `templates/console-dark.html` | 发丝带卡片、分段堆叠柱 + tip、点阵、覆盖率矩阵、AI 建议行 |
-| Agent 运行 / 批量任务 / 长流程 | `templates/agent-progress.html` | 步骤 + flourish、`4 of 5` 计数、底栏指标 |
+| 监控 / 告警 / 日志 / 安全 | `templates/console-light.html` | 发丝带卡片、分段堆叠柱 + tip、点阵、覆盖率矩阵、AI 建议行 |
+| Agent 运行 / 批量任务 / 长流程 | `templates/agent-progress-light.html` | 步骤 + flourish、`4 of 5` 计数、底栏指标 |
 | 任务分派 / 看板 / 队列 | `templates/delegate-light.html` | 指针拖拽(ghost + 落点染色 + 键盘替代)、chip、状态药丸 |
 
 模板都是单文件、无依赖、已在 1440 与 390 下验过。复制后先替换文案与数据,
@@ -96,7 +97,7 @@ metadata:
 | `references/recipes.md` | 13 个组件配方,每个含何时用 + 可直接抄的 CSS/JS |
 | `references/cases.md` | 四个案例的截图拆解、可偷的点、不要照抄的地方、混搭表 |
 | `references/review.md` | 验收清单(A 视觉 / B 无障碍 / C 响应式 / D 状态 / E 数据诚实 / F 技术 / G 截图) |
-| `assets/tokens.css` | 明/暗双主题变量 + 基础 primitives(card/btn/pill/field) |
+| `assets/tokens.css` | 浅色令牌(纸白 / 纯白)+ 基础 primitives(card/btn/pill/field) |
 | `templates/*.html` | 四个可运行页面 |
 | `assets/preview/*.png` | 四个模板的成品截图(1440 宽,验收基准) |
 

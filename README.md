@@ -3,8 +3,9 @@
 一套给 AI Agent 用的 web UI 技能包:从四个真实设计案例提炼出的视觉系统 —— 设计令牌、字体阶梯、13 个组件配方、4 个可运行模板、一份验收清单。
 
 目标很具体:**让产出的界面像设计师做的,而不是默认组件堆叠。**
+只做浅色界面——不提供深色主题,也不用深色卡片制造层级。
 
-![暗色控制台模板](assets/preview/console-dark.png)
+![监控台模板](assets/preview/console-light.png)
 
 ![浅色数据卡模板](assets/preview/widget-light.png)
 
@@ -17,7 +18,7 @@
 | `references/recipes.md` | 13 个组件配方(单位网格 / 分段柱 / 点阵 / 覆盖率矩阵 / 拖拽 / 进度 flourish …),每个含可直接抄的 CSS/JS |
 | `references/cases.md` | 四个案例的结构拆解:学什么、别照抄什么、怎么混搭 |
 | `references/review.md` | 验收清单 A–G:视觉 / 无障碍 / 响应式 / 状态 / 数据诚实 / 技术 / 截图 |
-| `assets/tokens.css` | 明暗双主题变量 + 纯白变体 + card / btn / pill / field 基础件 |
+| `assets/tokens.css` | 浅色令牌(纸白 / 纯白)+ card / btn / pill / field 基础件 |
 | `templates/*.html` | 四个单文件、无依赖、可直接改的页面 |
 | `assets/preview/*.png` | 四个模板的成品截图(验收基准) |
 
@@ -34,7 +35,7 @@ DeepSeek Harness 会扫描 `~/.agents/skills`(用户级)和 `<项目>/.agents/sk
 
 在会话里直接描述需求就行:
 
-> 用 web-ui-craft 做一个 API 网关监控页,深色,重点看 QPS 和 5xx
+> 用 web-ui-craft 做一个 API 网关监控页,重点看 QPS 和 5xx
 >
 > 把这个页面改得高级一点(附文件)
 
@@ -45,15 +46,15 @@ DeepSeek Harness 会扫描 `~/.agents/skills`(用户级)和 `<项目>/.agents/sk
 | 模板 | 用途 | 预览 |
 |---|---|---|
 | `widget-light.html` | 资源用量 / 配额 / 存储 / 账单 | [看](assets/preview/widget-light.png) |
-| `console-dark.html` | 监控 / 告警 / 日志 / 安全 | [看](assets/preview/console-dark.png) |
-| `agent-progress.html` | Agent 运行 / 批量任务 / 长流程 | [看](assets/preview/agent-progress.png) |
+| `console-light.html` | 监控 / 告警 / 日志 / 安全 | [看](assets/preview/console-light.png) |
+| `agent-progress-light.html` | Agent 运行 / 批量任务 / 长流程 | [看](assets/preview/agent-progress-light.png) |
 | `delegate-light.html` | 任务分派 / 看板 / 队列(含真实拖拽) | [看](assets/preview/delegate-light.png) |
 
 四个模板都是单文件 HTML,内联 CSS/JS,**无 CDN、无外部字体**,双击即可打开;1440 与 390 两个宽度验过。
 
 ## 八条硬规则(摘要)
 
-1. 一个强调色 + 一条中性阶(纸白 `#EFEDEA` 或纯白 `#FFFFFF`,深色 `#131315`);分类色 ≤ 6 且只用于数据。
+1. 一个强调色 + 一条中性阶(纸白 `#EFEDEA` 或纯白 `#FFFFFF`);分类色 ≤ 6 且只用于数据。
 2. 发丝线分带,不要盒子里套盒子。
 3. 数字是主角:等宽 + `tabular-nums`,单位小一号退灰。
 4. 4px 网格;卡片内边距 20–24。

@@ -1,24 +1,25 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alerts · Vigil</title>
 <style>
-  /* Dark instrument panel. Tokens inlined; see assets/tokens.css for the full set. */
+  /* Light instrument panel. Tokens inlined; see assets/tokens.css for the full set.
+     Categorical hues sit one step darker than on dark surfaces so they hold up on white. */
   :root{
-    --paper:#0A0A0B; --surface:#131315; --surface-2:#1A1A1E; --surface-3:#212126;
-    --line:#26262B; --line-strong:#34343B;
-    --ink:#F3F3F4; --ink-2:#A0A0A8; --ink-3:#6B6B74;
-    --accent:#7C5CFF; --accent-deep:#B4A2FF; --accent-soft:rgba(139,108,246,.14);
-    --ok:#46E08A; --ok-soft:rgba(70,224,138,.12);
-    --warn:#F2C24B; --warn-soft:rgba(242,194,75,.12);
-    --danger:#FF6B87; --danger-soft:rgba(255,95,135,.13);
-    --c1:#8B6CF6; --c2:#4E9BF5; --c3:#4FC3E8; --c4:#F2C24B; --c5:#45DF8B; --c6:#FF5F87;
+    --paper:#EFEDEA; --surface:#FFFFFF; --surface-2:#F7F6F3; --surface-3:#F1EFEB;
+    --line:#E7E4DE; --line-strong:#D9D5CD;
+    --ink:#17181A; --ink-2:#55585D; --ink-3:#71757A;
+    --accent:#2F5BFF; --accent-deep:#1D3FD1; --accent-soft:#EDF1FE;
+    --ok:#117A4A; --ok-soft:#E7F4EC;
+    --warn:#A9700B; --warn-soft:#FBF1DC;
+    --danger:#C33A4E; --danger-soft:#FCEAEC;
+    --c1:#6C4BE0; --c2:#2F6FEB; --c3:#0E9CBF; --c4:#C08A12; --c5:#149E5C; --c6:#D4456B;
     --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;
     --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"JetBrains Mono",monospace;
     --r-card:20px;
-    --shadow-card:0 1px 0 rgba(255,255,255,.03),0 24px 48px -32px rgba(0,0,0,.9);
+    --shadow-card:0 1px 1px rgba(24,24,27,.03), 0 10px 28px -18px rgba(24,24,27,.22);
     --ease:cubic-bezier(.2,.8,.2,1);
   }
   *{box-sizing:border-box}
@@ -32,8 +33,8 @@
   /* ---------- shell ---------- */
   .topbar{display:flex;align-items:center;gap:22px;height:54px;padding:0 28px;border-bottom:1px solid var(--line)}
   .brand{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:550;letter-spacing:-.01em}
-  .brand .glyph{width:23px;height:23px;border-radius:7px;background:linear-gradient(160deg,#2A2540,#17161D);
-                border:1px solid #33304A;display:grid;place-items:center}
+  .brand .glyph{width:23px;height:23px;border-radius:7px;background:#1C1C1E;
+                box-shadow:inset 0 1px 0 rgba(255,255,255,.14);display:grid;place-items:center}
   .tabs{display:flex;gap:2px;margin-left:8px}
   .tab{font-size:12.5px;color:var(--ink-3);padding:6px 10px;border-radius:8px;transition:color .15s var(--ease),background .15s var(--ease)}
   .tab:hover{color:var(--ink-2)}
@@ -58,8 +59,8 @@
        background:var(--surface-2);color:var(--ink-2);transition:background .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)}
   .btn:hover{background:var(--surface-3);color:var(--ink)}
   .btn:active{transform:translateY(1px)}
-  .btn--light{background:#F4F4F5;border-color:#F4F4F5;color:#121214;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
-  .btn--light:hover{background:#fff;color:#000}
+  .btn--primary{background:#1C1C1E;border-color:#1C1C1E;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  .btn--primary:hover{background:#2B2B2E;color:#fff}
 
   /* card header: icon tile + title/sub */
   .card-head{display:flex;align-items:center;gap:11px;padding:14px 18px}
@@ -101,9 +102,9 @@
   .bar{position:relative;flex:1;display:flex;flex-direction:column-reverse;gap:2px;height:100%;
        justify-content:flex-start;cursor:pointer}
   .bar .seg-part{border-radius:3px;min-height:3px;transition:filter .15s var(--ease)}
-  .bar:hover .seg-part{filter:brightness(1.25)}
-  .col{position:absolute;display:none;border-radius:7px;background:rgba(255,255,255,.035);
-       box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);pointer-events:none}
+  .bar:hover .seg-part{filter:saturate(1.06) brightness(.96)}
+  .col{position:absolute;display:none;border-radius:7px;background:#F3F1ED;
+       box-shadow:inset 0 0 0 1px var(--line);pointer-events:none}
   .axis{position:absolute;right:18px;top:8px;height:150px;display:flex;flex-direction:column;justify-content:space-between;
         font-family:var(--mono);font-size:10px;color:var(--ink-3);text-align:right;width:26px}
   .axis span{transform:translateY(-50%)}
@@ -111,11 +112,11 @@
   .xaxis span{flex:1}
 
   .tooltip{position:absolute;z-index:5;min-width:186px;padding:10px 12px;border-radius:12px;
-           background:#1C1C21;border:1px solid #34343C;box-shadow:0 18px 40px -12px rgba(0,0,0,.8);
+           background:#FFFFFF;border:1px solid var(--line);box-shadow:0 18px 40px -14px rgba(24,24,27,.24);
            opacity:0;transform:translate(-50%,4px);transition:opacity .12s var(--ease),transform .12s var(--ease);pointer-events:none}
   .tooltip.on{opacity:1;transform:translate(-50%,0)}
   .tooltip .d{display:flex;justify-content:space-between;gap:16px;font-size:11.5px;color:var(--ink);padding-bottom:8px;
-              border-bottom:1px solid #2E2E36;margin-bottom:6px}
+              border-bottom:1px solid var(--line);margin-bottom:6px}
   .tooltip .d b{font-family:var(--mono);font-weight:450}
   .tooltip .r{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink-2);padding:2.5px 0}
   .tooltip .r i{width:6px;height:6px;border-radius:2px;display:block}
@@ -138,15 +139,15 @@
   .dm-label .n{font-size:11.5px;color:var(--ink)}
   .dm-label .p{font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-top:1px}
   .dm-cells{display:flex;gap:3px;flex:1;justify-content:space-between}
-  .dot{width:3.5px;height:3.5px;border-radius:50%;flex:0 0 auto}
+  .dot{width:4px;height:4px;border-radius:50%;flex:0 0 auto}
   .dm-x{display:flex;justify-content:space-between;padding:8px 18px 0 126px;font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
   .callout{position:absolute;left:calc(52% + 51px);top:6px;transform:translateX(-50%);
-           background:#1C1C21;border:1px solid #34343C;border-radius:10px;padding:7px 11px;text-align:center;
-           box-shadow:0 14px 30px -14px rgba(0,0,0,.9);z-index:3}
+           background:#FFFFFF;border:1px solid var(--line);border-radius:10px;padding:7px 11px;text-align:center;
+           box-shadow:0 14px 30px -14px rgba(24,24,27,.22);z-index:3}
   .callout .a{font-size:10px;color:var(--ink-3);letter-spacing:.03em}
   .callout .b{font-family:var(--mono);font-size:12.5px;margin-top:1px}
-  .callout .stem{position:absolute;left:50%;top:100%;width:1px;height:26px;background:linear-gradient(#4A4A55,transparent)}
-  .marker{position:absolute;left:calc(52% + 51px);top:88px;bottom:16px;width:1px;background:rgba(255,255,255,.16)}
+  .callout .stem{position:absolute;left:50%;top:100%;width:1px;height:26px;background:linear-gradient(#C9C4BA,transparent)}
+  .marker{position:absolute;left:calc(52% + 51px);top:88px;bottom:16px;width:1px;background:rgba(24,24,27,.12)}
 
   /* coverage matrix */
   .cov{display:grid;grid-template-columns:104px repeat(6,1fr);gap:4px;padding:10px 18px 0;align-items:center}
@@ -155,12 +156,12 @@
   .cov .rh{font-size:11px;color:var(--ink-2);padding:3px 0}
   .cov .rh.hot{color:var(--ink);font-weight:500}
   .cell{height:19px;border-radius:4px;background:var(--fill,var(--surface-2))}
-  .cell.gap{background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 1px,transparent 1px 5px);
-            box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .cell.gap{background:repeating-linear-gradient(45deg,rgba(24,24,27,.16) 0 1px,transparent 1px 5px);
+            box-shadow:inset 0 0 0 1px rgba(24,24,27,.06)}
   .cov-key{display:flex;gap:16px;padding:12px 18px 0;font-size:10.5px;color:var(--ink-3);align-items:center}
   .cov-key i{width:9px;height:9px;border-radius:3px;display:block;margin-right:5px;float:left}
   .ai{display:flex;gap:9px;align-items:flex-start;margin:0 18px;padding:11px 12px;border-radius:11px;
-      background:linear-gradient(100deg,rgba(139,108,246,.10),rgba(139,108,246,.02));border:1px solid #2C2A3E}
+      background:linear-gradient(100deg,rgba(108,75,224,.08),rgba(108,75,224,.02));border:1px solid #DED8F5}
   .ai p{margin:0;font-size:11.5px;color:var(--ink-2);line-height:1.45}
   .ai p b{color:var(--ink);font-weight:500}
   .ai svg{flex:0 0 auto;margin-top:1px;color:var(--accent-deep)}
@@ -212,7 +213,7 @@
     </div>
     <div class="acts">
       <button class="btn">Export CSV</button>
-      <button class="btn btn--light">Open queue</button>
+      <button class="btn btn--primary">Open queue</button>
     </div>
   </div>
 
@@ -302,8 +303,8 @@
       <div class="hair"></div>
       <div class="cov" id="cov"></div>
       <div class="cov-key">
-        <span><i style="box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 1px,transparent 1px 4px)"></i>No rules</span>
-        <span><i style="background:#2C2C33"></i>Fill = rule depth</span>
+        <span><i style="box-shadow:inset 0 0 0 1px rgba(24,24,27,.14);background:repeating-linear-gradient(45deg,rgba(24,24,27,.16) 0 1px,transparent 1px 4px)"></i>No rules</span>
+        <span><i style="background:#D9D5CD"></i>Fill = rule depth</span>
       </div>
       <div style="margin-top:14px">
         <div class="ai">
@@ -311,7 +312,7 @@
           <p>Vigil can draft rules for the <b>3 gaps</b> in lateral movement.</p>
         </div>
         <div class="acts2">
-          <button class="btn btn--light">Draft 3 rules</button>
+          <button class="btn btn--primary">Draft 3 rules</button>
           <button class="btn">Review gaps</button>
         </div>
       </div>
@@ -418,8 +419,7 @@
       const centre = 12 + (ri % 3) * 0.8;
       const raw = g(i, centre, 3.1) * 0.95 + g(i, 3 + ri * 1.7, 2.6) * 0.45 + 0.04;
       const v = Math.min(1, Math.pow(raw, 0.85));
-      dot.style.background = `color-mix(in srgb, ${row.c} ${Math.round(5 + v * 95)}%, #131315)`;
-      if (v > 0.45) dot.style.boxShadow = `0 0 ${(v * 5).toFixed(1)}px ${row.c}`;
+      dot.style.background = `color-mix(in srgb, ${row.c} ${Math.round(22 + v * 78)}%, #FFFFFF)`;
       cells.append(dot);
     }
     wrap.append(cells);
@@ -452,7 +452,7 @@
       cell.className = 'cell' + (gap ? ' gap' : '');
       if (!gap) {
         const depth = 0.35 + ((r * 5 + c * 7) % 6) / 9;
-        cell.style.setProperty('--fill', `color-mix(in srgb, ${SRC[c].c} ${Math.round(depth * 88)}%, #131315)`);
+        cell.style.setProperty('--fill', `color-mix(in srgb, ${SRC[c].c} ${Math.round(depth * 88)}%, #FFFFFF)`);
       }
       cov.append(cell);
     }

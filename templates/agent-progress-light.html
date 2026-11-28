@@ -1,20 +1,21 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Upgrade to React 19 · fieldwork</title>
 <style>
-  /* One flourish, and it never blocks the information.
-     Tokens inlined; see assets/tokens.css. */
+  /* Light run card. Tokens inlined; see assets/tokens.css. */
   :root{
-    --paper:#0C0C0E; --surface:#17171A; --surface-2:#1E1E22; --surface-3:#26262B;
-    --line:#27272C; --line-strong:#35353C;
-    --ink:#F2F2F3; --ink-2:#A3A3AB; --ink-3:#6E6E77;
-    --accent:#8B6CF6; --accent-deep:#B4A2FF;
-    --ok:#46DF8B;
+    --paper:#EFEDEA; --surface:#FFFFFF; --surface-2:#F7F6F3; --surface-3:#F1EFEB;
+    --line:#E7E4DE; --line-strong:#D9D5CD;
+    --ink:#17181A; --ink-2:#55585D; --ink-3:#71757A;
+    --accent:#6C4BE0; --accent-soft:#F0EBFF;
+    --ok:#117A4A;
     --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;
     --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"JetBrains Mono",monospace;
+    --shadow-card:0 1px 1px rgba(24,24,27,.03), 0 10px 28px -18px rgba(24,24,27,.22);
+    --shadow-float:0 18px 40px -14px rgba(24,24,27,.26),0 2px 6px rgba(24,24,27,.08);
     --ease:cubic-bezier(.2,.8,.2,1);
     --ease-out:cubic-bezier(.22,1,.36,1);
   }
@@ -33,8 +34,7 @@
 
   /* ---------- run card ---------- */
   .run{width:100%;max-width:600px;background:var(--surface);border:1px solid var(--line);
-       border-radius:18px;box-shadow:0 1px 0 rgba(255,255,255,.03),0 30px 60px -40px rgba(0,0,0,.9);
-       overflow:hidden}
+       border-radius:18px;box-shadow:var(--shadow-card);overflow:hidden}
   .run-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 0}
   .who{font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:7px}
   .who .dotlive{width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
@@ -57,22 +57,22 @@
                font-size:14.5px;color:var(--ink-2);letter-spacing:-.01em;
                transition:color .3s var(--ease);padding:2px 0}
   .step .label::after{content:"";position:absolute;left:-3px;right:-3px;top:calc(50% - .75px);height:1.4px;
-        background:#71717A;transform:scaleX(0);transform-origin:left;border-radius:2px;
+        background:#B6B1A8;transform:scaleX(0);transform-origin:left;border-radius:2px;
         transition:transform .46s var(--ease-out) var(--d,0s)}
   .step .t{grid-column:3;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);opacity:0;
            transition:opacity .4s var(--ease) var(--d,0s)}
-  .step.done .label{color:#7C7C85}
+  .step.done .label{color:var(--ink-3)}
   .step.done .label::after{transform:scaleX(1)}
   .step.done .t{opacity:1}
   .step.now .label{color:var(--ink)}
   .step.now .t{opacity:1;color:var(--ink-2)}
 
   /* the vine draws itself once, then stays quiet */
-  .step .vine{fill:none;stroke:#5D6E4F;stroke-width:1.3;stroke-linecap:round;
+  .step .vine{fill:none;stroke:#7E9A66;stroke-width:1.3;stroke-linecap:round;
               stroke-dasharray:80;stroke-dashoffset:80;animation:grow .8s var(--ease-out) forwards var(--vd,0s)}
   @keyframes grow{to{stroke-dashoffset:0}}
   .budglow{animation:bud 3s ease-in-out infinite}
-  @keyframes bud{0%,100%{opacity:.10}50%{opacity:.28}}
+  @keyframes bud{0%,100%{opacity:.08}50%{opacity:.22}}
   .flower{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.35) rotate(-22deg);
           animation:bloom .6s var(--ease-out) forwards var(--fd,0s)}
   @keyframes bloom{to{opacity:1;transform:scale(1) rotate(0)}}
@@ -85,8 +85,8 @@
        display:inline-flex;align-items:center;gap:7px;cursor:pointer;
        transition:transform .12s var(--ease),background .15s var(--ease)}
   .btn:active{transform:translateY(1px)}
-  .btn--light{background:#F4F4F5;color:#111113;box-shadow:inset 0 1px 0 #fff}
-  .btn--light:hover{background:#fff}
+  .btn--primary{background:#1C1C1E;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  .btn--primary:hover{background:#2B2B2E}
   .btn svg{width:11px;height:11px}
 
   /* ---------- earlier runs ---------- */
@@ -134,7 +134,7 @@
 
   <div class="run-foot">
     <span class="meta"><b>0:14</b> · 4,747 tokens</span>
-    <button class="btn btn--light">
+    <button class="btn btn--primary">
       <svg viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
       Pause
     </button>
@@ -150,11 +150,11 @@
 
 <script>
   const STEPS = [
-    { t: 'Check what depends on React', d: '2.9s', done: true,  petal: '#F2A08B', core: '#F6D3A8' },
-    { t: 'Bump the packages',           d: '2.2s', done: true,  petal: '#C0A9F5', core: '#EFD9A6' },
-    { t: 'Fix the type errors',         d: '3.1s', done: true,  petal: '#F08FAC', core: '#F3D6A0' },
-    { t: 'Update the tests',            d: '2.2s', done: true,  petal: '#A98FF5', core: '#EBD3A4' },
-    { t: 'Compare the bundle',          d: '',     done: false, petal: '#F07FA8', core: '#F0C99B' },
+    { t: 'Check what depends on React', d: '2.9s', done: true,  petal: '#E8896E', core: '#E8C27E' },
+    { t: 'Bump the packages',           d: '2.2s', done: true,  petal: '#A98BF0', core: '#E3BA7A' },
+    { t: 'Fix the type errors',         d: '3.1s', done: true,  petal: '#E97BA0', core: '#E5BE80' },
+    { t: 'Update the tests',            d: '2.2s', done: true,  petal: '#8C6FE8', core: '#E3BA7A' },
+    { t: 'Compare the bundle',          d: '',     done: false, petal: '#D9648F', core: '#E3BA7A' },
   ];
 
   const vinePath = 'M13 0 C 18.5 11, 7.5 23, 13 34 C 16 40, 11.5 43, 13 46';
@@ -175,7 +175,7 @@
       <g class="flower" style="--fd:1.05s" transform="translate(13,30)">
         <ellipse cx="0" cy="-4.6" rx="4" ry="5.6" fill="${petal}" opacity=".92" transform="rotate(-15)"/>
         <ellipse cx="0" cy="-1" rx="3.2" ry="4" fill="#E9A6BD" opacity=".85" transform="rotate(14)"/>
-        <path d="M0 3.5 L0 8" stroke="#5D6E4F" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M0 3.5 L0 8" stroke="#7E9A66" stroke-width="1.2" stroke-linecap="round"/>
         <circle cx="0" cy="-1" r="7" fill="${petal}" opacity=".16" class="budglow"/>
       </g>
     </svg>`;

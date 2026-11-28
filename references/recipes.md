@@ -127,8 +127,8 @@ seg.style.background = SRC[j].color;           // 每段一个 --c1..--c6
 - 段与段之间 2px 间隙 → 读起来是"堆叠的段",不是一根柱子。
 - 悬浮时只加一条竖高亮列,不整根变亮:
   ```css
-  .col{ position:absolute; display:none; border-radius:7px; background:rgba(255,255,255,.035);
-        box-shadow:inset 0 0 0 1px rgba(255,255,255,.07); pointer-events:none; }
+  .col{ position:absolute; display:none; border-radius:7px; background:#F3F1ED;
+        box-shadow:inset 0 0 0 1px var(--line); pointer-events:none; }
   ```
 - tooltip 用等宽数字、每行一个色块 + 名称 + 值,并且**在柱子正上方**而不是跟着鼠标跑。
 - 轴:右侧 0 / 中值 / 上限三个刻度就够;x 轴只标 4–5 个日期。
@@ -148,13 +148,12 @@ seg.style.background = SRC[j].color;           // 每段一个 --c1..--c6
 // 亮度即密度;两个高斯峰比一个更像真实数据
 const g = (x, m, s) => Math.exp(-Math.pow(x - m, 2) / (2 * s * s));
 const v = Math.min(1, Math.pow(g(i, centre, 3.1) * 0.95 + g(i, tail, 2.6) * 0.45 + 0.04, 0.85));
-dot.style.background = `color-mix(in srgb, ${color} ${Math.round(5 + v * 95)}%, #131315)`;
-if (v > 0.45) dot.style.boxShadow = `0 0 ${(v * 5).toFixed(1)}px ${color}`;   // 高密度处发光
+dot.style.background = `color-mix(in srgb, ${color} ${Math.round(22 + v * 78)}%, #FFFFFF)`;
 ```
 
 - 每行左侧是名称 + 占比(等宽小字),右侧是点链;行与行之间不留分隔线,靠留白。
 - 峰值用一条静止的竖直虚引线 + 悬浮小卡(`PEAK 12:30 / 504 alerts`),不要用 tooltip 跟鼠标。
-- 底色上的点必须"暗部够暗":最低透明度约 5%,否则整条都是噪点。
+- 浅色底上,最低密度也要留 20% 以上的颜色浓度,否则整条会淡成噪点;高密度靠加深,不要加发光。
 
 ---
 
@@ -166,11 +165,11 @@ if (v > 0.45) dot.style.boxShadow = `0 0 ${(v * 5).toFixed(1)}px ${color}`;   //
 .cov{ display:grid; grid-template-columns:104px repeat(6,1fr); gap:4px; align-items:center; }
 .cov .ch{ writing-mode:vertical-rl; transform:rotate(180deg); font-size:9.5px; color:var(--ink-3); }
 .cell{ height:19px; border-radius:4px; background:var(--fill,var(--surface-2)); }
-.cell.gap{ background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 1px,transparent 1px 5px);
-           box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); }
+.cell.gap{ background:repeating-linear-gradient(45deg,rgba(24,24,27,.16) 0 1px,transparent 1px 5px);
+           box-shadow:inset 0 0 0 1px rgba(24,24,27,.06); }
 ```
 ```js
-cell.style.setProperty('--fill', `color-mix(in srgb, ${srcColor} ${Math.round(depth * 88)}%, #131315)`);
+cell.style.setProperty('--fill', `color-mix(in srgb, ${srcColor} ${Math.round(depth * 88)}%, #FFFFFF)`);
 ```
 
 - 深度 = 颜色浓淡,一列一个色相,不要一列一个色相 + 一个明度变量。
