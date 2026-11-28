@@ -1,0 +1,174 @@
+/* web-ui-craft — design tokens
+   Copy into a project as tokens.css. Change at most --accent and --paper per product;
+   everything else is calibrated so mixed components still look like one hand made them.
+   Light: warm paper by default, or pure white via <html data-paper="white">.
+   Dark: instrument panel via <html data-theme="dark">. */
+
+:root {
+  /* ---------- surfaces (warm neutrals, not clinical gray) ---------- */
+  --paper:        #EFEDEA;   /* page behind cards */
+  --surface:      #FFFFFF;   /* card */
+  --surface-2:    #F7F6F3;   /* inset row, hover fill */
+  --surface-3:    #F1EFEB;   /* empty / disabled cell */
+  --line:         #E7E4DE;   /* hairline: the only border you need */
+  --line-strong:  #D9D5CD;   /* hairline on inputs, dashed annotations */
+
+  /* ---------- ink ---------- */
+  --ink:          #17181A;   /* headline + numbers */
+  --ink-2:        #55585D;   /* body */
+  --ink-3:        #8B8E93;   /* meta, units, captions */
+
+  /* ---------- one accent per surface ---------- */
+  --accent:       #2F5BFF;
+  --accent-deep:  #1D3FD1;   /* text on soft tints, pressed */
+  --accent-soft:  #E9EEFF;
+  --accent-tint:  #A9C0FF;   /* second step of the same hue */
+
+  /* ---------- semantic (pills only, never large fills) ---------- */
+  --ok:           #117A4A;  --ok-soft:     #E7F4EC;
+  --warn:         #A9700B;  --warn-soft:   #FBF1DC;
+  --danger:       #C33A4E;  --danger-soft: #FCEAEC;
+
+  /* ---------- type ---------- */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "JetBrains Mono", "Roboto Mono", monospace;
+
+  --t-meta:   11px;   /* labels, legend, axis — letter-spacing: .04em */
+  --t-label:  12px;
+  --t-body:   13.5px;
+  --t-body-l: 15px;
+  --t-title:  17px;
+  --t-h:      24px;
+  --t-display:44px;
+  --t-numeral:56px;
+
+  --lh-tight: 1.15;
+  --lh-body:  1.5;
+  --num-track: -0.02em;   /* numerals tighten; units +.06em */
+
+  /* ---------- space / shape ---------- */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px; --s8: 40px;
+  --r-card: 22px;
+  --r-panel: 16px;
+  --r-ctl: 10px;
+  --r-chip: 7px;
+  --pad-card: 24px;
+  --row: 44px;
+
+  /* ---------- elevation: exactly two levels ---------- */
+  --shadow-card:  0 1px 1px rgba(24,24,27,.03), 0 10px 28px -18px rgba(24,24,27,.22);
+  --shadow-float: 0 14px 34px -10px rgba(24,24,27,.24), 0 2px 6px rgba(24,24,27,.08);
+  --btn-inner:    inset 0 1px 0 rgba(255,255,255,.12);   /* black button top highlight */
+
+  /* ---------- motion ---------- */
+  --ease:      cubic-bezier(.2,.8,.2,1);
+  --ease-out:  cubic-bezier(.22,1,.36,1);
+  --d-fast: 120ms;
+  --d-base: 180ms;
+  --d-slow: 240ms;
+
+  /* ---------- categorical data (works on both themes, tuned for dark) ---------- */
+  --c1: #8B6CF6;  /* violet   */
+  --c2: #4E9BF5;  /* blue     */
+  --c3: #4FC3E8;  /* cyan     */
+  --c4: #F2C24B;  /* amber    */
+  --c5: #45DF8B;  /* green    */
+  --c6: #FF5F87;  /* pink     */
+}
+
+/* Pure white page: cards lose the paper contrast, so the hairline and the shadow carry
+   the boundary. Insets (hover rows, inputs, segmented controls) must stay tinted. */
+:root[data-paper="white"] {
+  --paper:        #FFFFFF;
+  --line:         #E9E6E1;
+  --surface-2:    #F7F6F3;
+  --surface-3:    #F0EEE9;
+  --shadow-card:  0 1px 2px rgba(24,24,27,.04), 0 16px 40px -28px rgba(24,24,27,.32);
+}
+
+[data-theme="dark"] {
+  --paper:        #0A0A0B;
+  --surface:      #131315;
+  --surface-2:    #1A1A1E;
+  --surface-3:    #212126;
+  --line:         #26262B;
+  --line-strong:  #34343B;
+
+  --ink:          #F3F3F4;
+  --ink-2:        #A0A0A8;
+  --ink-3:        #6B6B74;
+
+  --accent:       #7C5CFF;
+  --accent-deep:  #B4A2FF;
+  --accent-soft:  rgba(139,108,246,.14);
+  --accent-tint:  #C9BCFF;
+
+  --ok:           #46E08A;  --ok-soft:     rgba(70,224,138,.12);
+  --warn:         #F2C24B;  --warn-soft:   rgba(242,194,75,.12);
+  --danger:       #FF6B87;  --danger-soft: rgba(255,95,135,.13);
+
+  --shadow-card:  0 1px 0 rgba(255,255,255,.03), 0 24px 48px -32px rgba(0,0,0,.9);
+  --shadow-float: 0 18px 40px -12px rgba(0,0,0,.7);
+  --btn-inner:    inset 0 1px 0 rgba(255,255,255,.16);
+}
+
+/* ---------- primitives ---------- */
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: var(--num-track); }
+.caps { font-size: var(--t-meta); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.hairline { border: 0; border-top: 1px solid var(--line); margin: 0; }
+
+/* One elevation, hairline instead of shadow. */
+.card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--line);
+}
+
+/* Primary action: black pill on light, white pill on dark. Secondary: hairline ghost. */
+.btn {
+  font: 500 var(--t-body)/1 var(--font);
+  height: 36px; padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex; align-items: center; gap: 8px;
+  cursor: pointer;
+  transition: transform var(--d-fast) var(--ease), background var(--d-fast) var(--ease), border-color var(--d-fast) var(--ease);
+}
+.btn:hover { background: var(--surface-2); }
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: #1C1C1E; color: #fff; border-color: #1C1C1E; box-shadow: var(--btn-inner); }
+.btn--primary:hover { background: #2A2A2D; }
+[data-theme="dark"] .btn--primary { background: #F5F5F6; color: #111; border-color: #F5F5F6; }
+[data-theme="dark"] .btn--primary:hover { background: #fff; }
+
+/* Pills carry state, tinted, never solid saturated fills. */
+.pill {
+  font: 500 var(--t-meta)/1 var(--font);
+  letter-spacing: .02em;
+  padding: 5px 9px; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink-2);
+  border: 1px solid var(--line);
+  display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+}
+.pill--ok    { background: var(--ok-soft);    color: var(--ok);    border-color: color-mix(in srgb, var(--ok) 22%, transparent); }
+.pill--warn  { background: var(--warn-soft);  color: var(--warn);  border-color: color-mix(in srgb, var(--warn) 22%, transparent); }
+.pill--danger{ background: var(--danger-soft);color: var(--danger);border-color: color-mix(in srgb, var(--danger) 22%, transparent); }
+
+/* Section label used above every value ("label over value" — the layout spine of these UIs). */
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > .k { font-size: var(--t-meta); color: var(--ink-3); letter-spacing: .03em; }
+.field > .v { font-size: var(--t-body); color: var(--ink); }
+
+:where(button, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

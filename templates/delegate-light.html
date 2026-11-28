@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delegate · fieldwork</title>
+<style>
+  /* Light utility surface. One tinted drop state, one floating drag ghost, zero chrome.
+     Tokens inlined; see assets/tokens.css. */
+  :root{
+    --paper:#F4F3F0; --surface:#FFFFFF; --surface-2:#F7F6F3; --surface-3:#EFEDE8;
+    --line:#E8E5DF; --line-strong:#D9D5CD;
+    --ink:#17181A; --ink-2:#55585D; --ink-3:#8D9095;
+    --accent:#2F5BFF; --accent-deep:#1D3FD1; --accent-soft:#EDF1FE;
+    --ok:#117A4A; --ok-soft:#E9F5EE;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"JetBrains Mono",monospace;
+    --shadow-card:0 1px 1px rgba(24,24,27,.03),0 8px 20px -16px rgba(24,24,27,.25);
+    --shadow-float:0 18px 40px -14px rgba(24,24,27,.30),0 2px 6px rgba(24,24,27,.10);
+    --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  /* 纯白纸面:给 <html> 加 data-paper="white" 即可切换。 */
+  :root[data-paper="white"]{--paper:#FFFFFF;--line:#E9E6E1;
+    --shadow-card:0 1px 2px rgba(24,24,27,.04),0 16px 40px -28px rgba(24,24,27,.32)}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font:400 13px/1.45 var(--font);
+       -webkit-font-smoothing:antialiased;display:flex;justify-content:center;padding:56px 24px}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.015em}
+  button,select{font:inherit;color:inherit}
+
+  .board{width:100%;max-width:900px;background:var(--surface);border:1px solid var(--line);
+         border-radius:18px;box-shadow:var(--shadow-card);overflow:hidden}
+
+  /* ---------- head ---------- */
+  .head{display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .head .spark{color:var(--accent);display:grid;place-items:center}
+  .head h1{margin:0;font-size:14px;font-weight:550;letter-spacing:-.01em}
+  .head .hint{font-size:12px;color:var(--ink-3)}
+  .head .sp{flex:1}
+  .auto{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2)}
+  .switch{width:34px;height:20px;border-radius:99px;background:var(--surface-3);border:1px solid var(--line-strong);
+          position:relative;cursor:pointer;transition:background .18s var(--ease),border-color .18s var(--ease);padding:0}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+          background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s var(--ease)}
+  .switch[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+  .switch[aria-checked="true"]::after{transform:translateX(14px)}
+
+  /* ---------- columns ---------- */
+  .cols{display:grid;grid-template-columns:298px minmax(0,1fr)}
+  .col-q{padding:12px 14px 16px;background:var(--surface-2);border-right:1px solid var(--line);min-height:420px}
+  .col-a{padding:12px 16px 16px;min-height:420px}
+
+  .col-head{display:flex;align-items:baseline;gap:7px;padding:2px 2px 9px}
+  .col-head .t{font-size:11.5px;color:var(--ink-2);font-weight:500}
+  .col-head .n{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);background:var(--surface-3);
+               border-radius:5px;padding:1px 5px}
+  .col-head .sp{flex:1}
+  .col-head .sum{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+
+  /* ---------- task cards ---------- */
+  .task{position:relative;display:grid;grid-template-columns:14px 1fr;gap:6px 8px;
+        background:var(--surface);border:1px solid var(--line);border-radius:10px;
+        padding:9px 10px 8px;margin-bottom:7px;cursor:grab;box-shadow:var(--shadow-card);
+        transition:box-shadow .16s var(--ease),opacity .16s var(--ease),transform .16s var(--ease);
+        touch-action:none}
+  .task:hover{box-shadow:0 2px 4px rgba(24,24,27,.05),0 10px 24px -18px rgba(24,24,27,.35)}
+  .task:active{cursor:grabbing}
+  .task .grip{grid-row:1 / span 2;align-self:start;margin-top:3px;color:#C9C4BA;display:grid;
+              grid-template-columns:repeat(2,2px);gap:2px}
+  .task .grip i{width:2px;height:2px;border-radius:50%;background:currentColor}
+  .task .title{font-size:12.5px;letter-spacing:-.005em;color:var(--ink)}
+  .task .meta{display:flex;align-items:center;gap:5px;color:var(--ink-3);font-size:10.5px}
+  .task .meta .dots{display:flex;gap:3px}
+  .task.is-drag{opacity:.35}
+
+  .icon{width:14px;height:14px;border-radius:4px;display:grid;place-items:center;flex:0 0 auto;
+        font-family:var(--mono);font-size:8px;font-weight:600;letter-spacing:0}
+  .ic-slack{background:#F4EAF8;color:#7B2D8E}
+  .ic-gh{background:#EDEDEF;color:#24292F}
+  .ic-n8n{background:#FDEBEF;color:#C7365B}
+  .ic-stripe{background:#EEEBFF;color:#4B3BD9}
+  .ic-hub{background:#FFEFE8;color:#C4552B}
+
+  .assign{position:absolute;right:8px;top:8px;opacity:0;pointer-events:none;border:1px solid var(--line-strong);
+          background:var(--surface);border-radius:6px;font-size:10px;padding:2px 4px;color:var(--ink-2)}
+  .task:has(:focus-visible) .assign,.assign:focus-visible{opacity:1;pointer-events:auto}
+  .task:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---------- agents ---------- */
+  .agent{border-radius:12px;padding:9px 10px;border:1px solid transparent;
+         transition:background .16s var(--ease),box-shadow .16s var(--ease)}
+  .agent + .agent{margin-top:2px}
+  .agent:hover{background:var(--surface-2)}
+  .agent.drop{background:var(--accent-soft);border-color:#CBD8FF;box-shadow:inset 0 0 0 1px #DCE4FF}
+  .agent-row{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center}
+  .agent .logo{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+               border:1px solid var(--line);background:var(--surface)}
+  .agent .name{font-size:12.5px;display:flex;align-items:center;gap:6px}
+  .agent .name .n{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+  .agent .sub{font-size:10.5px;color:var(--ink-3);margin-top:1px;display:flex;gap:6px;align-items:center}
+  .agent .sub .price{font-family:var(--mono);font-size:10px}
+  .pill{font-size:9.5px;letter-spacing:.02em;padding:3px 7px;border-radius:99px;white-space:nowrap;
+        background:var(--surface-3);color:var(--ink-2);border:1px solid var(--line)}
+  .pill--free{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+  .q{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 0 36px;min-height:0}
+  .chip{display:inline-flex;align-items:center;gap:5px;background:var(--accent-soft);color:var(--accent-deep);
+        border-radius:6px;padding:3px 7px;font-size:10.5px;max-width:100%;
+        animation:pop .22s var(--ease)}
+  .chip .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @keyframes pop{from{opacity:0;transform:translateY(-3px) scale(.97)}to{opacity:1;transform:none}}
+  .q-empty{font-size:10.5px;color:var(--ink-3);padding:6px 0 2px}
+
+  /* ---------- drag ghost ---------- */
+  .ghost{position:fixed;z-index:99;pointer-events:none;width:270px;
+         box-shadow:var(--shadow-float);border-radius:10px;background:var(--surface);
+         border:1px solid var(--line);padding:9px 10px;display:grid;grid-template-columns:14px 1fr;gap:6px 8px;
+         transform:rotate(1.6deg) scale(1.02);opacity:.98}
+  .ghost .assign{display:none}
+  body.dragging{cursor:grabbing;user-select:none}
+  body.dragging .task{cursor:grabbing}
+
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;
+        padding:10px 18px;border-top:1px solid var(--line);background:var(--surface-2);
+        font-size:11px;color:var(--ink-3)}
+  .foot .mono{font-size:10.5px;white-space:nowrap}
+
+  @media (max-width:720px){
+    .cols{grid-template-columns:1fr}
+    .col-q{border-right:0;border-bottom:1px solid var(--line);min-height:0}
+    .col-a{min-height:0}
+  }
+</style>
+</head>
+<body>
+
+<section class="board" aria-labelledby="board-title">
+  <div class="head">
+    <span class="spark">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.7 6.1L20 10l-6.3 1.9L12 18l-1.7-6.1L4 10l6.3-1.9L12 2z"/></svg>
+    </span>
+    <h1 id="board-title">Delegate</h1>
+    <span class="hint">Drag a task onto an agent</span>
+    <span class="sp"></span>
+    <div class="auto"><span>Auto</span>
+      <button class="switch" role="switch" aria-checked="true" aria-label="Auto-assign new tasks"></button>
+    </div>
+  </div>
+
+  <div class="cols">
+    <!-- queue -->
+    <div class="col-q">
+      <div class="col-head"><span class="t">Unassigned</span><span class="n" id="qcount">5</span></div>
+      <div id="queue">
+        <div class="task" tabindex="0" data-title="Write release notes" data-cost="0.96">
+          <span class="grip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="title">Write release notes</span>
+          <span class="meta">
+            <span class="dots"><i class="icon ic-n8n">n</i><i class="icon ic-gh">G</i></span>
+            ~12 min
+          </span>
+        </div>
+        <div class="task" tabindex="0" data-title="Fix flaky checkout test" data-cost="1.24">
+          <span class="grip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="title">Fix flaky checkout test</span>
+          <span class="meta"><span class="dots"><i class="icon ic-gh">G</i></span>~20 min</span>
+        </div>
+        <div class="task" tabindex="0" data-title="Summarize churn calls" data-cost="0.42">
+          <span class="grip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="title">Summarize churn calls</span>
+          <span class="meta">
+            <span class="dots"><i class="icon ic-slack">#</i><i class="icon ic-gh">G</i></span>
+            ~15 min
+          </span>
+        </div>
+        <div class="task" tabindex="0" data-title="Update pricing page" data-cost="0.28">
+          <span class="grip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="title">Update pricing page</span>
+          <span class="meta"><span class="dots"><i class="icon ic-slack">#</i></span>~10 min</span>
+        </div>
+        <div class="task" tabindex="0" data-title="Clean up CRM duplicates" data-cost="0.55">
+          <span class="grip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="title">Clean up CRM duplicates</span>
+          <span class="meta"><span class="dots"><i class="icon ic-hub">H</i></span>~18 min</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- agents -->
+    <div class="col-a">
+      <div class="col-head"><span class="t">Agents</span><span class="sp"></span>
+        <span class="sum" id="total">$1.80 in queues</span></div>
+
+      <div class="agent" data-agent="Writer">
+        <div class="agent-row">
+          <span class="logo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B4573A" stroke-width="1.7"><path d="M4 20l4-1 10-10-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg></span>
+          <div>
+            <div class="name">Writer <span class="n">2</span></div>
+            <div class="sub">Sonnet 5.5 <span class="price">$0.03/min</span></div>
+          </div>
+          <span class="pill pill--free">Free</span>
+        </div>
+        <div class="q">
+          <span class="chip" data-cost="0.48"><i class="icon ic-n8n">n</i><span class="t">Draft changelog</span></span>
+          <span class="chip" data-cost="0.72"><i class="icon ic-slack">#</i><span class="t">Write onboarding email</span></span>
+        </div>
+      </div>
+
+      <div class="agent" data-agent="Coder">
+        <div class="agent-row">
+          <span class="logo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3B3B41" stroke-width="1.7" stroke-linecap="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></span>
+          <div>
+            <div class="name">Coder <span class="n">3</span></div>
+            <div class="sub">GPT-6 Sol <span class="price">$0.06/min</span></div>
+          </div>
+          <span class="pill">Busy until 13:35</span>
+        </div>
+        <div class="q">
+          <span class="chip" data-cost="0.36"><i class="icon ic-stripe">S</i><span class="t">Refactor auth</span></span>
+          <span class="chip" data-cost="0.24"><i class="icon ic-gh">G</i><span class="t">Upgrade Stripe SDK</span></span>
+          <span class="chip" data-cost="0.19"><i class="icon ic-gh">G</i><span class="t">Fix CI cache</span></span>
+        </div>
+      </div>
+
+      <div class="agent" data-agent="Ops">
+        <div class="agent-row">
+          <span class="logo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3F5BD6" stroke-width="1.7" stroke-linecap="round"><path d="M12 3l6 3.5v7L12 17l-6-3.5v-7L12 3z"/><path d="M12 10.5l6-3.5M12 10.5L6 7M12 10.5V17"/></svg></span>
+          <div>
+            <div class="name">Ops <span class="n">4</span></div>
+            <div class="sub">Gemini 3.8 Flash <span class="price">$0.01/min</span></div>
+          </div>
+          <span class="pill pill--free">Free</span>
+        </div>
+        <div class="q">
+          <span class="chip" data-cost="0.22"><i class="icon ic-hub">H</i><span class="t">Rotate staging keys</span></span>
+          <span class="chip" data-cost="0.15"><i class="icon ic-gh">G</i><span class="t">Snapshot prod DB</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Drop on a row to queue · <span class="mono">⏎</span> opens the assign menu</span>
+    <span class="mono" id="clock">13:12 UTC</span>
+  </div>
+</section>
+
+<script>
+  /* Pointer-based drag: the ghost is ours, so it can tilt and carry a shadow.
+     A hidden select per card keeps the same action reachable from the keyboard. */
+  const queue = document.getElementById('queue');
+  const board = document.querySelector('.board');
+  const qcount = document.getElementById('qcount');
+  const totalEl = document.getElementById('total');
+  let drag = null;
+
+  const money = (n) => '$' + n.toFixed(2);
+
+  function refresh() {
+    const cards = queue.querySelectorAll('.task');
+    qcount.textContent = cards.length;
+    queue.querySelectorAll('.task').forEach((card) => {
+      if (!card.querySelector('.assign')) {
+        const sel = document.createElement('select');
+        sel.className = 'assign';
+        sel.setAttribute('aria-label', 'Assign ' + card.dataset.title + ' to an agent');
+        sel.innerHTML = '<option value="">Assign…</option>' +
+          [...document.querySelectorAll('.agent')].map((a) => `<option value="${a.dataset.agent}">${a.dataset.agent}</option>`).join('');
+        sel.addEventListener('change', () => {
+          const agent = [...document.querySelectorAll('.agent')].find((a) => a.dataset.agent === sel.value);
+          if (agent) assign(card, agent);
+        });
+        card.append(sel);
+      }
+    });
+    const sum = [...document.querySelectorAll('.chip')].reduce((n, c) => n + Number(c.dataset.cost || 0), 0);
+    totalEl.textContent = money(sum) + ' in queues';
+  }
+
+  function assign(card, agent) {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.dataset.cost = card.dataset.cost || '0.2';
+    chip.innerHTML = card.querySelector('.meta .dots').innerHTML.replace(/ic-(slack|gh|n8n|stripe|hub)/, '$&') +
+      `<span class="t">${card.dataset.title}</span>`;
+    agent.querySelector('.q').append(chip);
+    const n = agent.querySelector('.name .n');
+    n.textContent = Number(n.textContent) + 1;
+    card.style.opacity = '0';
+    card.style.transform = 'scale(.97)';
+    setTimeout(() => { card.remove(); refresh(); }, 140);
+  }
+
+  /* ---------- drag ---------- */
+  queue.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.task');
+    if (!card || e.button !== 0) return;
+    const r = card.getBoundingClientRect();
+    drag = { card, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, active: false,
+             x0: e.clientX, y0: e.clientY, ghost: null };
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (!drag.active) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return;
+      drag.active = true;
+      const ghost = drag.card.cloneNode(true);
+      ghost.classList.add('ghost');
+      ghost.classList.remove('is-drag');
+      ghost.style.width = drag.w + 'px';
+      document.body.append(ghost);
+      drag.ghost = ghost;
+      drag.card.classList.add('is-drag');
+      document.body.classList.add('dragging');
+    }
+    drag.ghost.style.left = (e.clientX - drag.dx) + 'px';
+    drag.ghost.style.top = (e.clientY - drag.dy) + 'px';
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const agent = under && under.closest('.agent');
+    document.querySelectorAll('.agent').forEach((a) => a.classList.toggle('drop', a === agent));
+    drag.target = agent || null;
+  });
+
+  function endDrag() {
+    if (!drag) return;
+    const { card, ghost, target, active } = drag;
+    drag = null;
+    document.querySelectorAll('.agent').forEach((a) => a.classList.remove('drop'));
+    document.body.classList.remove('dragging');
+    card.classList.remove('is-drag');
+    if (ghost) ghost.remove();
+    if (active && target) assign(card, target);
+  }
+
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  /* keyboard: Enter opens the assign select */
+  queue.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const card = e.target.closest('.task');
+    if (!card) return;
+    e.preventDefault();
+    card.querySelector('.assign')?.focus();
+  });
+
+  refresh();
+</script>
+</body>
+</html>

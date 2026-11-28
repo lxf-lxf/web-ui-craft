@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage · kettle</title>
+<style>
+  /* Tokens inlined so this file runs standalone. Keep in sync with assets/tokens.css. */
+  :root{
+    --paper:#EFEDEA; --surface:#FFFFFF; --surface-2:#F7F6F3; --surface-3:#F2F0EC;
+    --line:#E7E4DE; --line-strong:#D9D5CD;
+    --ink:#17181A; --ink-2:#55585D; --ink-3:#8B8E93;
+    --accent:#2F5BFF; --accent-deep:#1D3FD1; --accent-soft:#E9EEFF; --accent-tint:#A9C0FF;
+    --ok:#117A4A; --ok-soft:#E7F4EC;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"JetBrains Mono",monospace;
+    --r-card:22px; --r-ctl:10px;
+    --shadow-card:0 1px 1px rgba(24,24,27,.03),0 10px 28px -18px rgba(24,24,27,.22);
+    --ease:cubic-bezier(.2,.8,.2,1);
+    /* cells: 54 cells = 8 GB -> 0.148 GB each. 38 filled = 5.6 GB */
+    --cell-db:#2F5BFF; --cell-wal:#A9C0FF; --cell-sys:#C9C4BA;
+  }
+  /* 纯白纸面:给 <html> 加 data-paper="white" 即可切换。 */
+  :root[data-paper="white"]{--paper:#FFFFFF;--line:#E9E6E1;
+    --shadow-card:0 1px 2px rgba(24,24,27,.04),0 16px 40px -28px rgba(24,24,27,.32)}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font:400 13.5px/1.5 var(--font);
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .dim{color:var(--ink-3)}
+  button{font:inherit;color:inherit}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:16px;
+    padding:14px 40px; border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;letter-spacing:-.01em}
+  .mark{width:22px;height:22px;border-radius:7px;background:#1C1C1E;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  .mark i{width:7px;height:7px;border-radius:2px;background:#fff;display:block}
+  .crumbs{display:flex;align-items:center;gap:8px;color:var(--ink-3);font-size:12.5px}
+  .crumbs b{color:var(--ink-2);font-weight:450}
+  .crumbs span{opacity:.5}
+  .topbar .spacer{flex:1}
+  .kbd{font-family:var(--mono);font-size:11px;color:var(--ink-3);border:1px solid var(--line);
+       border-radius:6px;padding:3px 7px;background:var(--surface)}
+  .avatar{width:26px;height:26px;border-radius:50%;background:var(--surface-3);border:1px solid var(--line);
+          display:grid;place-items:center;font-size:10.5px;color:var(--ink-2);font-weight:600}
+
+  /* ---------- page ---------- */
+  main{max-width:1010px;margin:0 auto;padding:34px 40px 64px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px}
+  h1{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.022em;font-weight:600}
+  .page-head p{margin:6px 0 0;color:var(--ink-2);font-size:13px}
+  .page-head p b{color:var(--ink);font-weight:550}
+  .actions{display:flex;gap:8px;flex:0 0 auto}
+
+  .btn{height:34px;padding:0 15px;border-radius:999px;border:1px solid var(--line-strong);
+       background:var(--surface);display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+       font-size:13px;font-weight:500;transition:background .12s var(--ease),transform .12s var(--ease)}
+  .btn:hover{background:var(--surface-2)}
+  .btn:active{transform:translateY(1px)}
+  .btn--dark{background:#1C1C1E;border-color:#1C1C1E;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  .btn--dark:hover{background:#2B2B2E}
+
+  .cols{display:grid;grid-template-columns:496px minmax(0,1fr);gap:20px;align-items:start}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-card)}
+  .hair{height:1px;background:var(--line);margin:0 -24px}
+
+  /* ---------- hero card ---------- */
+  .hero{padding:22px 24px 20px}
+  .cap-row{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--ink-3);letter-spacing:.01em}
+  .cap-row .who{font-family:var(--mono);font-size:11px}
+
+  .grid-wrap{position:relative;margin:18px 0 14px}
+  /* 10 x 10 cells = 8 GB. 70% filled lines up exactly with 7 rows, so the fill edge is a
+     clean rectangle and the 90% projection line can be an honest horizontal rule. */
+  .unitgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+  .unitgrid i{
+    aspect-ratio:1.55;border-radius:5px;background:var(--surface-3);display:block;
+    transition:background .18s var(--ease),transform .18s var(--ease);
+  }
+  .unitgrid i.on{background:var(--cell-db)}
+  .unitgrid i.proj{
+    background:
+      repeating-linear-gradient(45deg,#C3D1FF 0 1px,transparent 1px 5px),
+      var(--surface);
+    box-shadow:inset 0 0 0 1px #DCE4FF;
+  }
+  .unitgrid i:hover{transform:scale(.86)}
+
+  .level{position:absolute;left:0;right:0;top:9.6%;border-top:1px dashed var(--accent);opacity:.75}
+  .level b{
+    position:absolute;right:0;top:-19px;
+    font-family:var(--mono);font-size:10.5px;font-weight:400;letter-spacing:.01em;
+    color:var(--accent-deep);background:var(--surface);padding:0 0 0 8px;
+  }
+
+  .micro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;
+         font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.01em}
+
+  .read{display:flex;align-items:baseline;gap:10px}
+  .read .big{font-family:var(--mono);font-size:52px;line-height:.95;letter-spacing:-.045em;font-weight:450}
+  .read .unit{font-size:12px;color:var(--ink-3);letter-spacing:.02em}
+  .sub{margin:9px 0 0;font-size:12.5px;color:var(--ink-2)}
+  .sub .mono{font-size:12px;color:var(--ink-3)}
+
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 18px;padding:0;list-style:none}
+  .legend li{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2)}
+  .legend b{font-family:var(--mono);font-weight:450;font-size:11.5px;color:var(--ink)}
+  .sw{width:8px;height:8px;border-radius:2.5px;display:block}
+
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:15px}
+  .foot p{margin:0;font-size:12px;color:var(--ink-2)}
+  .foot p em{font-style:normal;color:var(--ink);font-weight:500}
+  .link{font-size:12.5px;color:var(--accent-deep);text-decoration:none;font-weight:500;white-space:nowrap}
+  .link:hover{text-decoration:underline;text-underline-offset:3px}
+
+  /* ---------- side cards ---------- */
+  .side{display:grid;gap:20px}
+  .panel{padding:20px 22px}
+  .panel h2{margin:0;font-size:13.5px;font-weight:550;letter-spacing:-.005em}
+  .panel .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .panel .head .n{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+
+  .trow{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;padding:11px 0 12px;border-bottom:1px solid var(--line)}
+  .trow:last-of-type{border-bottom:0;padding-bottom:4px}
+  .trow .nm{font-size:12.5px;display:flex;align-items:center;gap:8px}
+  .trow .nm .mono{font-size:11.5px;color:var(--ink-3)}
+  .trow .sz{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+  .trow .bar{grid-column:1/-1;height:3px;border-radius:99px;background:var(--surface-3);margin-top:8px;overflow:hidden}
+  .trow .bar i{display:block;height:100%;border-radius:99px;background:#C9D4FF}
+  .trow .bar i.top{background:var(--accent)}
+
+  .srow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .srow:last-of-type{border-bottom:0}
+  .srow .d{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+  .srow .t{font-size:12px;color:var(--ink-3)}
+  .srow .sz{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+  .chip{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);
+        border:1px solid var(--line);border-radius:5px;padding:2px 5px;background:var(--surface-2)}
+  .chip--ok{color:var(--ok);background:var(--ok-soft);border-color:transparent}
+
+  @media (max-width:900px){
+    .topbar{padding:12px 20px}
+    .crumbs{display:none}
+    main{padding:24px 20px 48px}
+    .cols{grid-template-columns:1fr}
+    .page-head{align-items:flex-start;flex-direction:column;gap:16px}
+    .read .big{font-size:44px}
+    .annot{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="mark"><i></i></span>kettle</div>
+  <nav class="crumbs"><span>baobun-studio</span><span>/</span><b>Storage</b></nav>
+  <div class="spacer"></div>
+  <span class="kbd">⌘K</span>
+  <span class="avatar">LX</span>
+</header>
+
+<main>
+  <div class="page-head">
+    <div>
+      <h1>Storage</h1>
+      <p><b>5.6 GB</b> of 8 GB used on <b>baobun-studio</b> · grows to 12 GB when it hits 90%</p>
+    </div>
+    <div class="actions">
+      <button class="btn">Freeze writes</button>
+      <button class="btn btn--dark">Resize disk</button>
+    </div>
+  </div>
+
+  <div class="cols">
+    <!-- hero: the number is the interface -->
+    <section class="card hero" aria-labelledby="disk-title">
+      <div class="cap-row">
+        <span id="disk-title">Postgres disk</span>
+        <span class="who">baobun-studio</span>
+      </div>
+
+      <div class="grid-wrap">
+        <div class="unitgrid" id="grid" role="img"
+             aria-label="5.6 of 8 GB used: database 4.1 GB, WAL 0.9 GB, system 0.6 GB, 2.4 GB free">
+          <!-- 70 used cells, 20 projected cells, 10 free cells -->
+        </div>
+        <div class="level" aria-hidden="true"><b>90% · scales to 12 GB</b></div>
+      </div>
+      <div class="micro">
+        <span>1 cell = 0.08 GB</span>
+        <span>updated 2 min ago</span>
+      </div>
+
+      <div class="read">
+        <span class="big">5.6</span>
+        <span class="unit">GB of 8 GB</span>
+      </div>
+      <p class="sub">Postgres disk on baobun-studio, <span class="mono">2.4 GB</span> free</p>
+
+      <div class="split" role="img" aria-label="Database 73%, WAL 16%, system 11% of used space">
+        <i style="flex:41;background:var(--cell-db)"></i>
+        <i style="flex:9;background:var(--cell-wal)"></i>
+        <i style="flex:6;background:var(--cell-sys)"></i>
+      </div>
+
+      <ul class="legend">
+        <li><i class="sw" style="background:var(--cell-db)"></i>Database <b>4.1 GB</b></li>
+        <li><i class="sw" style="background:var(--cell-wal)"></i>WAL <b>0.9 GB</b></li>
+        <li><i class="sw" style="background:var(--cell-sys)"></i>System <b>0.6 GB</b></li>
+      </ul>
+
+      <div class="hair"></div>
+      <div class="foot">
+        <p>90% reached by <em>Nov 24</em> at 100 MB/day</p>
+        <a class="link" href="#">Growth plan →</a>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card panel" aria-labelledby="tables-title">
+        <div class="head"><h2 id="tables-title">Top tables</h2><span class="n">48 total</span></div>
+        <div class="trow">
+          <span class="nm">users <span class="mono">3 idx</span></span><span class="sz">1.4 GB</span>
+          <span class="bar"><i class="top" style="width:100%"></i></span>
+        </div>
+        <div class="trow">
+          <span class="nm">orders <span class="mono">5 idx</span></span><span class="sz">1.1 GB</span>
+          <span class="bar"><i style="width:79%"></i></span>
+        </div>
+        <div class="trow">
+          <span class="nm">events <span class="mono">2 idx</span></span><span class="sz">0.8 GB</span>
+          <span class="bar"><i style="width:57%"></i></span>
+        </div>
+        <div class="trow">
+          <span class="nm">sessions <span class="mono">1 idx</span></span><span class="sz">0.5 GB</span>
+          <span class="bar"><i style="width:36%"></i></span>
+        </div>
+        <div class="trow">
+          <span class="nm">audit_log <span class="mono">0 idx</span></span><span class="sz">0.3 GB</span>
+          <span class="bar"><i style="width:21%"></i></span>
+        </div>
+      </section>
+
+      <section class="card panel" aria-labelledby="snap-title">
+        <div class="head"><h2 id="snap-title">Snapshots</h2><span class="n">4 kept</span></div>
+        <div class="srow">
+          <span class="d">11-24 04:00</span><span class="t">before_resize</span>
+          <span class="sz">5.6 GB</span>
+        </div>
+        <div class="srow">
+          <span class="d">11-23 04:00</span><span class="t">nightly</span>
+          <span class="sz">5.5 GB</span>
+        </div>
+        <div class="srow">
+          <span class="d">11-22 04:00</span><span class="t">nightly</span>
+          <span class="sz">5.5 GB</span>
+        </div>
+        <div class="srow">
+          <span class="d">11-21 17:12</span><span class="t"><span class="chip">manual</span></span>
+          <span class="sz">5.4 GB</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+  // 100 cells = 8 GB (1 cell = 0.08 GB). 70 used = 5.6 GB (bottom 7 rows), 20 projected
+  // = 7.2 GB at the 90% line, 10 free on top. Counts snap to whole rows on purpose: a
+  // ragged fill edge reads as a bug, a clean one reads as a decision.
+  const grid = document.getElementById('grid');
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 100; i++) {
+    const cell = document.createElement('i');
+    // filled from the bottom: DOM order is top-down, so the used block ends at the bottom
+    cell.className = i >= 30 ? 'on' : i < 10 ? 'free' : 'proj';
+    frag.append(cell);
+  }
+  grid.append(frag);
+</script>
+</body>
+</html>

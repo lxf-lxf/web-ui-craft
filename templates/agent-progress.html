@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrade to React 19 · fieldwork</title>
+<style>
+  /* One flourish, and it never blocks the information.
+     Tokens inlined; see assets/tokens.css. */
+  :root{
+    --paper:#0C0C0E; --surface:#17171A; --surface-2:#1E1E22; --surface-3:#26262B;
+    --line:#27272C; --line-strong:#35353C;
+    --ink:#F2F2F3; --ink-2:#A3A3AB; --ink-3:#6E6E77;
+    --accent:#8B6CF6; --accent-deep:#B4A2FF;
+    --ok:#46DF8B;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"JetBrains Mono",monospace;
+    --ease:cubic-bezier(.2,.8,.2,1);
+    --ease-out:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font:400 14px/1.5 var(--font);
+       -webkit-font-smoothing:antialiased;min-height:100vh;
+       display:flex;flex-direction:column;align-items:center;padding:56px 24px 64px}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.015em}
+
+  .crumbs{width:100%;max-width:600px;display:flex;align-items:center;gap:9px;font-size:12px;
+          color:var(--ink-3);margin-bottom:14px}
+  .crumbs b{color:var(--ink-2);font-weight:450}
+  .crumbs .sp{flex:1}
+  .crumbs .kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-radius:5px;padding:2px 6px}
+
+  /* ---------- run card ---------- */
+  .run{width:100%;max-width:600px;background:var(--surface);border:1px solid var(--line);
+       border-radius:18px;box-shadow:0 1px 0 rgba(255,255,255,.03),0 30px 60px -40px rgba(0,0,0,.9);
+       overflow:hidden}
+  .run-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 0}
+  .who{font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:7px}
+  .who .dotlive{width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
+  .status{font-size:12.5px;color:var(--ink-3);display:flex;align-items:center;gap:2px}
+  .status .d{width:3px;height:3px;border-radius:50%;background:var(--ink-2);opacity:.3;animation:blip 1.4s var(--ease) infinite}
+  .status .d:nth-child(2){animation-delay:.18s}
+  .status .d:nth-child(3){animation-delay:.36s}
+  @keyframes blip{0%,60%,100%{opacity:.3}30%{opacity:.95}}
+
+  .title-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:10px 22px 4px}
+  h1{margin:0;font-size:25px;line-height:1.2;font-weight:550;letter-spacing:-.026em}
+  .count{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+
+  .steps{list-style:none;margin:8px 0 0;padding:4px 22px 18px}
+  .step{position:relative;display:grid;grid-template-columns:34px 1fr auto;align-items:center;
+        gap:9px;min-height:46px}
+  .step .gutter{position:absolute;left:0;top:0;bottom:0;width:26px}
+  .step .gutter svg{width:26px;height:100%;overflow:visible}
+  .step .label{grid-column:2;justify-self:start;position:relative;display:inline-block;
+               font-size:14.5px;color:var(--ink-2);letter-spacing:-.01em;
+               transition:color .3s var(--ease);padding:2px 0}
+  .step .label::after{content:"";position:absolute;left:-3px;right:-3px;top:calc(50% - .75px);height:1.4px;
+        background:#71717A;transform:scaleX(0);transform-origin:left;border-radius:2px;
+        transition:transform .46s var(--ease-out) var(--d,0s)}
+  .step .t{grid-column:3;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);opacity:0;
+           transition:opacity .4s var(--ease) var(--d,0s)}
+  .step.done .label{color:#7C7C85}
+  .step.done .label::after{transform:scaleX(1)}
+  .step.done .t{opacity:1}
+  .step.now .label{color:var(--ink)}
+  .step.now .t{opacity:1;color:var(--ink-2)}
+
+  /* the vine draws itself once, then stays quiet */
+  .step .vine{fill:none;stroke:#5D6E4F;stroke-width:1.3;stroke-linecap:round;
+              stroke-dasharray:80;stroke-dashoffset:80;animation:grow .8s var(--ease-out) forwards var(--vd,0s)}
+  @keyframes grow{to{stroke-dashoffset:0}}
+  .budglow{animation:bud 3s ease-in-out infinite}
+  @keyframes bud{0%,100%{opacity:.10}50%{opacity:.28}}
+  .flower{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.35) rotate(-22deg);
+          animation:bloom .6s var(--ease-out) forwards var(--fd,0s)}
+  @keyframes bloom{to{opacity:1;transform:scale(1) rotate(0)}}
+
+  .run-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;
+            padding:13px 16px 13px 22px;border-top:1px solid var(--line);background:var(--surface-2)}
+  .run-foot .meta{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+  .run-foot .meta b{color:var(--ink-2);font-weight:450}
+  .btn{height:34px;padding:0 15px;border-radius:999px;border:1px solid transparent;font:500 13px var(--font);
+       display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+       transition:transform .12s var(--ease),background .15s var(--ease)}
+  .btn:active{transform:translateY(1px)}
+  .btn--light{background:#F4F4F5;color:#111113;box-shadow:inset 0 1px 0 #fff}
+  .btn--light:hover{background:#fff}
+  .btn svg{width:11px;height:11px}
+
+  /* ---------- earlier runs ---------- */
+  .earlier{width:100%;max-width:600px;margin-top:26px}
+  .earlier h2{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+              color:var(--ink-3);margin:0 0 4px;padding-left:2px}
+  .rrow{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;
+        padding:11px 2px;border-bottom:1px solid var(--line);font-size:13px}
+  .rrow:last-child{border-bottom:0}
+  .rrow .a{color:var(--ink-2);display:flex;align-items:center;gap:8px}
+  .rrow .a i{width:4px;height:4px;border-radius:50%;background:var(--ok);flex:0 0 auto}
+  .rrow .b{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+  .rrow:hover .a{color:var(--ink)}
+
+  @media (max-width:560px){
+    body{padding:32px 16px 48px}
+    h1{font-size:21px}
+    .steps{padding:6px 16px 16px}
+    .run-head,.title-row{padding-left:16px;padding-right:16px}
+    .rrow .b{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="crumbs">
+  <span>fieldwork</span><span>/</span><b>Runs</b><span>/</span><b>Upgrade to React 19</b>
+  <span class="sp"></span><span class="kbd">⌘K</span>
+</div>
+
+<section class="run" aria-labelledby="run-title">
+  <div class="run-head">
+    <span class="who"><span class="dotlive"></span>Agent</span>
+    <span class="status" aria-live="polite">Thinking<span class="d"></span><span class="d"></span><span class="d"></span></span>
+  </div>
+
+  <div class="title-row">
+    <h1 id="run-title">Upgrade to React 19</h1>
+    <span class="count">4 of 5</span>
+  </div>
+
+  <ol class="steps" id="steps">
+    <!-- rows injected below so the gutter art stays data-driven -->
+  </ol>
+
+  <div class="run-foot">
+    <span class="meta"><b>0:14</b> · 4,747 tokens</span>
+    <button class="btn btn--light">
+      <svg viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+      Pause
+    </button>
+  </div>
+</section>
+
+<section class="earlier" aria-labelledby="earlier-title">
+  <h2 id="earlier-title">Earlier today</h2>
+  <div class="rrow"><span class="a"><i></i>Fix flaky checkout test</span><span class="b">2m 41s</span><span class="b">09:12</span></div>
+  <div class="rrow"><span class="a"><i></i>Summarize churn calls</span><span class="b">1m 08s</span><span class="b">08:47</span></div>
+  <div class="rrow"><span class="a"><i></i>Update pricing page copy</span><span class="b">3m 22s</span><span class="b">08:31</span></div>
+</section>
+
+<script>
+  const STEPS = [
+    { t: 'Check what depends on React', d: '2.9s', done: true,  petal: '#F2A08B', core: '#F6D3A8' },
+    { t: 'Bump the packages',           d: '2.2s', done: true,  petal: '#C0A9F5', core: '#EFD9A6' },
+    { t: 'Fix the type errors',         d: '3.1s', done: true,  petal: '#F08FAC', core: '#F3D6A0' },
+    { t: 'Update the tests',            d: '2.2s', done: true,  petal: '#A98FF5', core: '#EBD3A4' },
+    { t: 'Compare the bundle',          d: '',     done: false, petal: '#F07FA8', core: '#F0C99B' },
+  ];
+
+  const vinePath = 'M13 0 C 18.5 11, 7.5 23, 13 34 C 16 40, 11.5 43, 13 46';
+  const flower = (petal, core) => `
+    <svg viewBox="0 0 26 46" preserveAspectRatio="none" aria-hidden="true">
+      <path class="vine" d="${vinePath}" style="--vd:.05s"/>
+      <g class="flower" style="--fd:.34s" transform="translate(13,23)">
+        ${[...Array(6)].map((_, i) => `<ellipse cx="0" cy="-6.2" rx="3.6" ry="5.2" fill="${petal}"
+          transform="rotate(${i * 60})" opacity=".95"/>`).join('')}
+        <circle cx="0" cy="0" r="3.4" fill="${core}"/>
+        <circle cx="0" cy="0" r="3.4" fill="none" stroke="rgba(0,0,0,.16)"/>
+      </g>
+    </svg>`;
+
+  const bud = (petal) => `
+    <svg viewBox="0 0 26 46" preserveAspectRatio="none" aria-hidden="true">
+      <path class="vine" d="M13 0 C 18 10, 8 18, 13 27" style="--vd:.05s"/>
+      <g class="flower" style="--fd:1.05s" transform="translate(13,30)">
+        <ellipse cx="0" cy="-4.6" rx="4" ry="5.6" fill="${petal}" opacity=".92" transform="rotate(-15)"/>
+        <ellipse cx="0" cy="-1" rx="3.2" ry="4" fill="#E9A6BD" opacity=".85" transform="rotate(14)"/>
+        <path d="M0 3.5 L0 8" stroke="#5D6E4F" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="0" cy="-1" r="7" fill="${petal}" opacity=".16" class="budglow"/>
+      </g>
+    </svg>`;
+
+  const list = document.getElementById('steps');
+  STEPS.forEach((s, i) => {
+    const li = document.createElement('li');
+    li.className = 'step ' + (s.done ? 'done' : 'now');
+    li.style.setProperty('--d', 0.45 + i * 0.16 + 's');
+    const art = s.done ? flower(s.petal, s.core) : bud(s.petal);
+    li.innerHTML = `<span class="gutter">${art}</span>
+      <span class="label">${s.t}</span>
+      <span class="t">${s.d}</span>`;
+    list.append(li);
+  });
+</script>
+</body>
+</html>
